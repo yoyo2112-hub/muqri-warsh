@@ -5,7 +5,7 @@ Il vous écoute réciter, se tait tant que vous êtes juste, dit « أعِد » 
 Ce n'est pas un lecteur de Coran : c'est un maître qui écoute.
 
 Cette application est une **version indépendante**, construite sur le projet libre
-**[al-Musammiʿ](https://github.com/kmbenjel/musammi)** de Karim Benjelloun (licence AGPL-3.0). Elle n'a aucun lien
+**[al-Musammiʿ](https://github.com/kmbenjel/musammi)** de Khalid Benjelloun (licence AGPL-3.0). Elle n'a aucun lien
 avec l'application « islam » de son auteur, ni avec le domaine de démonstration de l'auteur : elle porte son propre
 identifiant (`dev.yusuf.muqriwarsh`), son propre nom et sa propre icône, et tout son code tient dans ce dépôt.
 
@@ -83,7 +83,7 @@ téléphone, et les limites réelles (coût en jetons Gemini, latence, qualité 
 ## Licence et attribution
 
 - Le code de ce dépôt est sous **AGPL-3.0**, comme le projet d'origine : [`LICENSE`](LICENSE) est conservé tel quel.
-- Le projet d'origine est **al-Musammiʿ**, par **Karim Benjelloun** : <https://github.com/kmbenjel/musammi>.
+- Le projet d'origine est **al-Musammiʿ**, par **Khalid Benjelloun** : <https://github.com/kmbenjel/musammi>.
   Son README est conservé ([README.upstream.md](README.upstream.md)), ainsi que [`THIRD_PARTY.md`](THIRD_PARTY.md)
   (textes du mushaf du complexe du Roi Fahd, polices, tafsir d'Ibn Juzay, enregistrements de mp3quran.net).
 - Ce qui a changé dans cette version est listé dans [`CHANGES.md`](CHANGES.md).
