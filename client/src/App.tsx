@@ -6,7 +6,8 @@ import { loadRiwaya, setRiwaya, type SurahMeta } from './services/quranData';
 import { generateTestExam, type TestQuestion } from './services/testGenerator';
 import { listenTokenWithOwnKey, loadGeminiKey, saveGeminiKey, tokenWithOwnKey } from './services/geminiKey';
 import { KeySheet } from './KeySheet';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, Languages } from 'lucide-react';
+import { lang, setLang, t, type Lang } from './i18n';
 import type { Mode } from './live/prompt';
 import { normalizeTranscript } from './utils/arabic';
 import { MushafScreen } from './mushaf/MushafScreen';
@@ -177,10 +178,18 @@ function loadHistory(): Past[] {
   }
 }
 
+/** The other language, saved and applied at once; the state below is what redraws every t() on the screen. */
+const flipLang = (): Lang => {
+  const next: Lang = lang() === 'fr' ? 'ar' : 'fr';
+  setLang(next);
+  return next;
+};
+
 export const App: React.FC = () => {
   const [accessKey] = useState<string | null>(takeAccessKey);
   const [geminiKey, setGeminiKey] = useState<string | null>(loadGeminiKey); // the reciter's own key (not the owner)
   const [showKey, setShowKey] = useState(false);
+  const [, setUiLang] = useState<Lang>(lang()); // the interface's language: changing it redraws the whole screen
   const [state, setState] = useState<SessionState | 'idle'>('idle');
   const [note, setNote] = useState('');
   const [lines, setLines] = useState<Line[]>([]);
@@ -266,7 +275,7 @@ export const App: React.FC = () => {
     loadLayout().then(setLayout).catch((e) => setNote(String(e.message || e)));
     loadRiwaya('warsh')
       .then((d) => setBook({ quran: new Map(d.quran.map((x) => [x.id, x])), surahs: d.surahs }))
-      .catch(() => setNote('تعذّر تحميل بيانات المصحف'));
+      .catch(() => setNote(t('تعذّر تحميل بيانات المصحف')));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mushafMode]);
   const pageOf = useMemo(() => (layout ? pageIndex(layout) : null), [layout]);
@@ -695,10 +704,10 @@ export const App: React.FC = () => {
 
   const r = riwayaOf(riwaya);
   const status =
-    state === 'connecting' ? 'جارٍ الاتصال…'
-    : state === 'reconnecting' ? 'لحظة، أستأنف الجلسة…'
-    : state === 'listening' ? (mushaf ? `يُتلى: ${mushaf} — المس للإيقاف` : link === 'stalled' ? 'الشبكة بطيئة، صوتك لم يصل بعد' : speaking ? 'الشيخ يتكلّم' : praying ? 'معك في صلاتك' : link === 'unheard' ? 'لا تصلني كلماتك: قرّب الهاتف أو ارفع صوتك' : verdict === 'doubt' ? 'كلمة لم أتابعها في المصحف' : link === 'sending' ? 'صوتك يصلني' : 'أستمع إليك')
-    : 'اضغط وتكلّم';
+    state === 'connecting' ? t('جارٍ الاتصال…')
+    : state === 'reconnecting' ? t('لحظة، أستأنف الجلسة…')
+    : state === 'listening' ? (mushaf ? `${t('يُتلى')}: ${mushaf} — ${t('المس للإيقاف')}` : link === 'stalled' ? t('الشبكة بطيئة، صوتك لم يصل بعد') : speaking ? t('الشيخ يتكلّم') : praying ? t('معك في صلاتك') : link === 'unheard' ? t('لا تصلني كلماتك: قرّب الهاتف أو ارفع صوتك') : verdict === 'doubt' ? t('كلمة لم أتابعها في المصحف') : link === 'sending' ? t('صوتك يصلني') : t('أستمع إليك'))
+    : t('اضغط وتكلّم');
 
   if (mushafMode) {
     const marks: MushafMarks = { on: written, fresh, missed, miss, play: playWord };
@@ -724,7 +733,7 @@ export const App: React.FC = () => {
         onVeil={() => setVeil(false)}
         orbRef={orb}
         onOrb={mushaf ? () => session.current?.stopMushaf() : active ? stop : () => start()}
-        orbLabel={mushaf ? 'إيقاف التلاوة' : active ? 'إنهاء الجلسة' : 'ابدأ'}
+        orbLabel={mushaf ? t('إيقاف التلاوة') : active ? t('إنهاء الجلسة') : t('ابدأ')}
         verdict={state === 'listening' ? verdict : ''}
         onTalk={() => switchScreen(false, 'button')}
         card={card}
@@ -755,9 +764,12 @@ export const App: React.FC = () => {
   return (
     <div className="app">
       <header className="top">
-        <h1 className="brand">المُسَمِّع</h1>
+        <h1 className="brand">{t('المُسَمِّع')}</h1>
         <span className="top-tools">
-          <button className="mode-btn" onClick={() => switchScreen(true, 'button')} aria-label="وضع المصحف: صفحة المصحف بدل الكلام" title="المصحف">
+          <button className="mode-btn lang-btn" onClick={() => setUiLang(flipLang())} aria-label={t('تغيير اللغة')} title={t('تغيير اللغة')}>
+            <Languages size={20} />
+          </button>
+          <button className="mode-btn" onClick={() => switchScreen(true, 'button')} aria-label={t('وضع المصحف: صفحة المصحف بدل الكلام')} title="المصحف">
             <BookOpen size={20} />
           </button>
           <button
@@ -766,7 +778,7 @@ export const App: React.FC = () => {
               session.current?.hold(true);
               setShowRiwayat(true);
             }}
-            aria-label={`الرواية: ${r.name}، اضغط للتغيير`}
+            aria-label={`${t('الرواية')}: ${r.name}`}
           >
             <span className="ink" aria-hidden="true" />
             <span className="riwaya-name">{r.short}</span>
@@ -779,7 +791,7 @@ export const App: React.FC = () => {
           ref={orb}
           className={`orb ${active ? 'on' : ''} ${speaking || mushaf ? 'speaking' : ''} ${state === 'connecting' || state === 'reconnecting' ? 'busy' : ''} ${state === 'listening' && verdict ? verdict : ''} ${state === 'listening' && link !== 'quiet' ? link : ''}`}
           onClick={mushaf ? () => session.current?.stopMushaf() : active ? stop : () => start()}
-          aria-label={mushaf ? 'إيقاف التلاوة' : active ? 'إنهاء الجلسة' : 'ابدأ'}
+          aria-label={mushaf ? t('إيقاف التلاوة') : active ? t('إنهاء الجلسة') : t('ابدأ')}
         >
           <span className="halo" aria-hidden="true" />
           {heard > 0 && <span key={heard} className="ripple" aria-hidden="true" />}
@@ -788,21 +800,21 @@ export const App: React.FC = () => {
         <p className="status">{status}</p>
         {(position || (praying && active)) && (
           <p className="where">
-            {praying && active && <span className="prayer">في الصلاة</span>}
+            {praying && active && <span className="prayer">{t('في الصلاة')}</span>}
             {position}
           </p>
         )}
         {note && <p className="note">{note}</p>}
 
         {card && (
-          <button className="card" onClick={() => setCard(null)} aria-label="إخفاء">
+          <button className="card" onClick={() => setCard(null)} aria-label={t('إخفاء')}>
             <span className="card-title">{card.title}</span>
             <span className="quran">{card.text}</span>
           </button>
         )}
 
         {lines.length > 0 && hideText ? (
-          <p className="faint hidden-note">الكتابة مخفية في هذه الجلسة</p>
+          <p className="faint hidden-note">{t('الكتابة مخفية في هذه الجلسة')}</p>
         ) : lines.length > 0 ? (
           <div className="captions" ref={captions} aria-live="polite">
             {shownLines(lines).slice(-SHOWN_LINES).map((l) => (
@@ -822,17 +834,18 @@ export const App: React.FC = () => {
             <div className="hints">
               {!accessKey && !geminiKey && (
                 <>
-                  <p>ليسمعك شيخك يحتاج المُسَمِّع مفتاح Gemini، وهو مجاني من Google.</p>
-                  <button className="key-start" onClick={() => setShowKey(true)}>أدخل مفتاحك</button>
+                  <p>{t('ليسمعك شيخك يحتاج المُسَمِّع مفتاح Gemini، وهو مجاني من Google.')}</p>
+                  <button className="key-start" onClick={() => setShowKey(true)}>{t('أدخل مفتاحك')}</button>
                 </>
               )}
-              <p>قل ما ستقرأ ثم اقرأ، واسأل شيخك عن الخطأ أو المعنى أو القراءات، أو قل «اختبرني».</p>
-              <p className="faint">وللصلاة: اضغط ثم كبّر واقرأ؛ يعرف شيخك أنك تصلّي ويفتح عليك إذا نسيت. اترك الشاشة مفتوحة، فهي تُظلم وحدها.</p>
-              <p className="faint">وصفحة المصحف بدل هذه الشاشة: قل «افتح المصحف» أو اضغط زرّ المصحف أعلاه.</p>
+              <p>{t('قل ما ستقرأ ثم اقرأ، واسأل شيخك عن الخطأ أو المعنى أو القراءات، أو قل «اختبرني».')}</p>
+              <p className="faint">{t('وللصلاة: اضغط ثم كبّر واقرأ؛ يعرف شيخك أنك تصلّي ويفتح عليك إذا نسيت. اترك الشاشة مفتوحة، فهي تُظلم وحدها.')}</p>
+              <p className="faint">{t('وصفحة المصحف بدل هذه الشاشة: قل «افتح المصحف» أو اضغط زرّ المصحف أعلاه.')}</p>
               {history.length > 0 && (
-                <button className="link" onClick={() => setShowHistory(true)}>الجلسات السابقة ({history.length})</button>
+                <button className="link" onClick={() => setShowHistory(true)}>{t('الجلسات السابقة')} ({history.length})</button>
               )}
-              {geminiKey && <button className="link" onClick={() => setShowKey(true)}>مفتاح Gemini</button>}
+              {geminiKey && <button className="link" onClick={() => setShowKey(true)}>{t('مفتاح Gemini')}</button>}
+              <p className="faint fork-note">{t('هذا التطبيق نسخة مستقلّة من المُسَمِّع (AGPL-3.0)، يقرأ برواية ورش افتراضياً.')}</p>
             </div>
           )
         )}
@@ -843,17 +856,17 @@ export const App: React.FC = () => {
           <button className="small" onClick={() => setTextSize((x) => TEXT_SIZES[Math.max(0, TEXT_SIZES.indexOf(x) - 1)])} aria-label="تصغير الخط" disabled={textSize === TEXT_SIZES[0]}>
             أ−
           </button>
-          <button className="small" onClick={() => setHideText((h) => !h)}>{hideText ? 'إظهار الكتابة' : 'إخفاء الكتابة'}</button>
+          <button className="small" onClick={() => setHideText((h) => !h)}>{hideText ? t('إظهار الكتابة') : t('إخفاء الكتابة')}</button>
           <button className="small" onClick={() => setTextSize((x) => TEXT_SIZES[Math.min(TEXT_SIZES.length - 1, TEXT_SIZES.indexOf(x) + 1)])} aria-label="تكبير الخط" disabled={textSize === TEXT_SIZES[TEXT_SIZES.length - 1]}>
             أ+
           </button>
-          <button className="end" onClick={stop}>إنهاء</button>
+          <button className="end" onClick={stop}>{t('إنهاء')}</button>
         </footer>
       )}
 
       {praying && active && veil && (
-        <button className="veil" onClick={() => setVeil(false)} aria-label="إظهار الشاشة">
-          <span>في الصلاة</span>
+        <button className="veil" onClick={() => setVeil(false)} aria-label={t('إظهار الشاشة')}>
+          <span>{t('في الصلاة')}</span>
         </button>
       )}
 
@@ -895,10 +908,10 @@ const RiwayaSheet: React.FC<{ current: RiwayaKey; onPick: (k: RiwayaKey) => void
     useMushafFont(current);
   }, [current]);
   return (
-    <div className="sheet" role="dialog" aria-label="اختر الرواية">
+    <div className="sheet" role="dialog" aria-label={t('الرواية')}>
       <div className="sheet-head">
-        <span>الرواية</span>
-        <button className="link" onClick={onClose}>إغلاق</button>
+        <span>{t('الرواية')}</span>
+        <button className="link" onClick={onClose}>{t('إغلاق')}</button>
       </div>
       <div className="sheet-body riwayat">
         {Object.values(RIWAYAT).map((x) => (
@@ -911,17 +924,17 @@ const RiwayaSheet: React.FC<{ current: RiwayaKey; onPick: (k: RiwayaKey) => void
             <span className="riwaya-row-sample" style={{ fontFamily: `'Mushaf-${x.key}', serif` }}>{x.sample}</span>
           </button>
         ))}
-        <p className="faint">ويمكنك أن تطلبها من شيخك بصوتك في أثناء الجلسة: «سأقرأ برواية قالون»، فينتقل إليها دون أن يسألك.</p>
+        <p className="faint">{t('ويمكنك أن تطلبها من شيخك بصوتك في أثناء الجلسة: «سأقرأ برواية قالون»، فينتقل إليها دون أن يسألك.')}</p>
       </div>
     </div>
   );
 };
 
 const History: React.FC<{ items: Past[]; onClose: () => void }> = ({ items, onClose }) => (
-  <div className="sheet" role="dialog" aria-label="الجلسات السابقة">
+  <div className="sheet" role="dialog" aria-label={t('الجلسات السابقة')}>
     <div className="sheet-head">
-      <span>الجلسات السابقة</span>
-      <button className="link" onClick={onClose}>إغلاق</button>
+      <span>{t('الجلسات السابقة')}</span>
+      <button className="link" onClick={onClose}>{t('إغلاق')}</button>
     </div>
     <div className="sheet-body">
       {items.map((p) => (

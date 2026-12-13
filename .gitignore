@@ -16,3 +16,18 @@ server.log
 # guest keys of the mushaf mode (scripts/guest_keys.mjs)
 /.guests.json
 __pycache__/
+
+# l'application Android : ce qui est construit, pas ce qui est écrit
+android/build/
+android/assets/
+
+# scripts de publication locaux (jeton, notes de release)
+.publish/
+
+# signature : jamais dans le dépôt (le mot de passe et le magasin de clés restent hors du code)
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+signing.properties

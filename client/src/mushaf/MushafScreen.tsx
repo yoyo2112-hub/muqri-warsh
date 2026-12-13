@@ -6,6 +6,7 @@ import type { ShownCard, Verdict, VoiceLink } from '../live/session';
 import type { CompactAyah, SurahMeta } from '../services/quranData';
 import { MushafView, type MushafMarks } from './MushafView';
 import type { MushafLayout } from './layout';
+import { t } from '../i18n';
 
 const TEACHER_MS = 7000; // the teacher's remark stays this long over the page
 
@@ -63,10 +64,10 @@ export const MushafScreen: React.FC<Props> = (p) => {
   return (
     <div className="app mapp">
       <header className="mtop">
-        <span className="mbrand">المُسَمِّع · وضع المصحف</span>
+        <span className="mbrand">{t('المُسَمِّع · وضع المصحف')}</span>
         <span className={`mstatus ${p.active ? 'on' : ''}`}>
-          {p.praying && <span className="prayer">في الصلاة</span>}
-          {p.active ? p.status : p.position || 'ورش عن نافع'}
+          {p.praying && <span className="prayer">{t('في الصلاة')}</span>}
+          {p.active ? p.status : p.position || t('ورش عن نافع')}
         </span>
       </header>
 
@@ -74,10 +75,10 @@ export const MushafScreen: React.FC<Props> = (p) => {
         {p.layout && p.book ? (
           <MushafView layout={p.layout} quran={p.book.quran} surahs={p.book.surahs} page={p.page} onPage={p.onPage} hidden={p.hidden} marks={p.marks} />
         ) : (
-          <p className="mloading">{p.note || 'يُفتح المصحف…'}</p>
+          <p className="mloading">{p.note || t('يُفتح المصحف…')}</p>
         )}
         {p.card && (
-          <button className="card mcard" onClick={p.onCard} aria-label="إخفاء">
+          <button className="card mcard" onClick={p.onCard} aria-label={t('إخفاء')}>
             <span className="card-title">{p.card.title}</span>
             <span className="quran">{p.card.text}</span>
           </button>
@@ -88,15 +89,15 @@ export const MushafScreen: React.FC<Props> = (p) => {
 
       {p.needsKey && !p.active && (
         <div className="mkey">
-          <span>ليسمعك شيخك يحتاج التطبيق مفتاح Gemini، وهو مجاني من Google.</span>
-          <button className="key-start" onClick={p.onKey}>أدخل مفتاحك</button>
+          <span>{t('ليسمعك شيخك يحتاج التطبيق مفتاح Gemini، وهو مجاني من Google.')}</span>
+          <button className="key-start" onClick={p.onKey}>{t('أدخل مفتاحك')}</button>
         </div>
       )}
 
       <footer className="mbar">
-        <button className={`mtool ${p.hidden ? 'lit' : ''}`} onClick={() => p.onHidden(!p.hidden)} aria-label={p.hidden ? 'أظهر الكتابة' : 'أخفِ الكتابة'} aria-pressed={p.hidden}>
+        <button className={`mtool ${p.hidden ? 'lit' : ''}`} onClick={() => p.onHidden(!p.hidden)} aria-label={p.hidden ? t('أظهر الكتابة') : t('أخفِ الكتابة')} aria-pressed={p.hidden}>
           {p.hidden ? <EyeOff size={22} /> : <Eye size={22} />}
-          <span>{p.hidden ? 'مخفية' : 'ظاهرة'}</span>
+          <span>{p.hidden ? t('مخفية') : t('ظاهرة')}</span>
         </button>
         <button
           ref={p.orbRef}
@@ -108,36 +109,36 @@ export const MushafScreen: React.FC<Props> = (p) => {
           {p.heard > 0 && <span key={p.heard} className="ripple" aria-hidden="true" />}
           <span className="dot" aria-hidden="true" />
         </button>
-        <button className="mtool" onClick={() => setSheet('index')} aria-label="الفهرس">
+        <button className="mtool" onClick={() => setSheet('index')} aria-label={t('الفهرس')}>
           <BookOpen size={22} />
-          <span>الفهرس</span>
+          <span>{t('الفهرس')}</span>
         </button>
-        <button className="mtool mmenu" onClick={() => setSheet('menu')} aria-label="المزيد">
+        <button className="mtool mmenu" onClick={() => setSheet('menu')} aria-label={t('المزيد')}>
           <Menu size={20} />
         </button>
       </footer>
 
       {p.praying && p.veil && (
-        <button className="veil" onClick={p.onVeil} aria-label="إظهار الشاشة">
-          <span>في الصلاة</span>
+        <button className="veil" onClick={p.onVeil} aria-label={t('إظهار الشاشة')}>
+          <span>{t('في الصلاة')}</span>
         </button>
       )}
 
       {sheet === 'index' && p.book && <IndexSheet surahs={p.book.surahs} page={p.page} onGo={go} onClose={() => setSheet(null)} />}
       {sheet === 'menu' && (
-        <div className="sheet" role="dialog" aria-label="المزيد">
+        <div className="sheet" role="dialog" aria-label={t('المزيد')}>
           <div className="sheet-head">
-            <span>المزيد</span>
-            <button className="link" onClick={() => setSheet(null)}>إغلاق</button>
+            <span>{t('المزيد')}</span>
+            <button className="link" onClick={() => setSheet(null)}>{t('إغلاق')}</button>
           </div>
           <div className="sheet-body mmenu-body">
-            <p>اضغط الدائرة واقرأ من الصفحة التي أمامك: يسكت شيخك ما دمتَ مصيباً، ويقول «أعِد» عند الخطأ. لا فتح هنا: أظهِر الصفحة بالعين، أو اضغط عليها مطوّلاً.</p>
-            <p className="faint">قلّب إلى صفحة لتقرأ منها، أو اقرأ من موضع آخر فتنتقل إليه. «أسمعني الآية» يتلوها الكوشي وتُعلَّم كلماته. وللصلاة: كبّر واقرأ.</p>
-            <p className="faint">وبصوتك: «أخفِ الكتابة»، و«شغّل ما قلت» إن اعترضتَ على «أعِد»، و«راجع الجلسة»، و«ارجع إلى الكلام» لشاشة المُسَمِّع.</p>
-            {p.history.length > 0 && <button className="link" onClick={() => setSheet('history')}>الجلسات السابقة ({p.history.length})</button>}
-            <button className="link" onClick={() => { setSheet(null); p.onKey(); }}>{p.geminiKey ? 'مفتاح Gemini' : 'أدخل مفتاح Gemini'}</button>
-            <a className="link" href="/guide">دليل البدء</a>
-            <button className="link" onClick={() => { setSheet(null); p.onTalk(); }}>شاشة الكلام (المُسَمِّع بروايته الثماني)</button>
+            <p>{t('اضغط الدائرة واقرأ من الصفحة التي أمامك: يسكت شيخك ما دمتَ مصيباً، ويقول «أعِد» عند الخطأ. لا فتح هنا: أظهِر الصفحة بالعين، أو اضغط عليها مطوّلاً.')}</p>
+            <p className="faint">{t('قلّب إلى صفحة لتقرأ منها، أو اقرأ من موضع آخر فتنتقل إليه. «أسمعني الآية» يتلوها الكوشي وتُعلَّم كلماته. وللصلاة: كبّر واقرأ.')}</p>
+            <p className="faint">{t('وبصوتك: «أخفِ الكتابة»، و«شغّل ما قلت» إن اعترضتَ على «أعِد»، و«راجع الجلسة»، و«ارجع إلى الكلام» لشاشة المُسَمِّع.')}</p>
+            {p.history.length > 0 && <button className="link" onClick={() => setSheet('history')}>{t('الجلسات السابقة')} ({p.history.length})</button>}
+            <button className="link" onClick={() => { setSheet(null); p.onKey(); }}>{p.geminiKey ? t('مفتاح Gemini') : t('أدخل مفتاح Gemini')}</button>
+            <a className="link" href="/guide">{t('دليل البدء')}</a>
+            <button className="link" onClick={() => { setSheet(null); p.onTalk(); }}>{t('شاشة الكلام (المُسَمِّع بروايته الثماني)')}</button>
           </div>
         </div>
       )}
@@ -150,9 +151,9 @@ export const MushafScreen: React.FC<Props> = (p) => {
 const IndexSheet: React.FC<{ surahs: SurahMeta[]; page: number; onGo: (page: number) => void; onClose: () => void }> = ({ surahs, page, onGo, onClose }) => {
   const [n, setN] = useState('');
   return (
-    <div className="sheet" role="dialog" aria-label="الفهرس">
+    <div className="sheet" role="dialog" aria-label={t('الفهرس')}>
       <div className="sheet-head">
-        <span>الفهرس</span>
+        <span>{t('الفهرس')}</span>
         <form
           className="mgoto"
           onSubmit={(e) => {
@@ -161,9 +162,9 @@ const IndexSheet: React.FC<{ surahs: SurahMeta[]; page: number; onGo: (page: num
             if (v >= 1 && v <= 604) onGo(v);
           }}
         >
-          <input inputMode="numeric" placeholder={`الصفحة ${page}`} value={n} onChange={(e) => setN(e.target.value.replace(/\D/g, ''))} aria-label="رقم الصفحة" />
+          <input inputMode="numeric" placeholder={`${t('الصفحة')} ${page}`} value={n} onChange={(e) => setN(e.target.value.replace(/\D/g, ''))} aria-label={t('رقم الصفحة')} />
         </form>
-        <button className="link" onClick={onClose}>إغلاق</button>
+        <button className="link" onClick={onClose}>{t('إغلاق')}</button>
       </div>
       <div className="sheet-body mindex">
         {surahs.map((s) => (

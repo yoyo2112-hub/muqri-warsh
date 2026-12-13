@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { checkGeminiKey } from './services/geminiKey';
+import { t } from './i18n';
 import './KeySheet.css';
 
 /** The reciter's own Gemini key: pasted once, checked with Google, kept on this device (null = removed). */
@@ -15,7 +16,7 @@ export const KeySheet: React.FC<{ current: string | null; onSave: (key: string |
     const key = draft.replace(/[^\x21-\x7e]/g, '').replace(/^["']+|["']+$/g, '');
     if (busy) return;
     if (!key) {
-      setError('هذا ليس مفتاحاً. المفتاح حروف لاتينية وأرقام، انسخه من Google AI Studio.');
+      setError(t('هذا ليس مفتاحاً. المفتاح حروف لاتينية وأرقام، انسخه من Google AI Studio.'));
       return;
     }
     setBusy(true);
@@ -35,25 +36,25 @@ export const KeySheet: React.FC<{ current: string | null; onSave: (key: string |
   }
 
   return (
-    <div className="sheet" role="dialog" aria-label="مفتاح Gemini">
+    <div className="sheet" role="dialog" aria-label={t('مفتاح Gemini')}>
       <div className="sheet-head">
-        <span>مفتاح Gemini</span>
-        <button className="link" onClick={onClose}>إغلاق</button>
+        <span>{t('مفتاح Gemini')}</span>
+        <button className="link" onClick={onClose}>{t('إغلاق')}</button>
       </div>
       <div className="sheet-body key-sheet">
         <p className="key-intro">
-          يسمعك شيخك في المُسَمِّع بنموذج Gemini من Google، بمفتاحك أنت. المفتاح مجاني، ويبقى على هذا الهاتف، ولا يُرسَل إلا إلى Google.
+          {t('يسمعك شيخك في المُسَمِّع بنموذج Gemini من Google، بمفتاحك أنت. المفتاح مجاني، ويبقى على هذا الهاتف، ولا يُرسَل إلا إلى Google.')}
         </p>
-        <a className="link key-guide" href="/guide" target="_blank" rel="noopener">كيف أحصل على المفتاح؟ (دقيقتان)</a>
+        <a className="link key-guide" href="/guide" target="_blank" rel="noopener">{t('كيف أحصل على المفتاح؟ (دقيقتان)')}</a>
 
         {current && (
           <p className="key-saved">
-            المفتاح المحفوظ ينتهي بـ <bdi dir="ltr">…{current.slice(-4)}</bdi>
+            {t('المفتاح المحفوظ ينتهي بـ')} <bdi dir="ltr">…{current.slice(-4)}</bdi>
           </p>
         )}
 
         <form className="key-form" onSubmit={save}>
-          <label htmlFor="gemini-key">{current ? 'أو الصق مفتاحاً آخر' : 'الصق المفتاح هنا'}</label>
+          <label htmlFor="gemini-key">{current ? t('أو الصق مفتاحاً آخر') : t('الصق المفتاح هنا')}</label>
           <div className="key-field">
             <input
               id="gemini-key"
@@ -66,21 +67,21 @@ export const KeySheet: React.FC<{ current: string | null; onSave: (key: string |
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
             />
-            <button type="button" className="key-paste" onClick={paste}>لصق</button>
+            <button type="button" className="key-paste" onClick={paste}>{t('لصق')}</button>
           </div>
           <button type="submit" className="key-save" disabled={busy || !draft.trim()}>
-            {busy ? 'أتحقّق من المفتاح…' : 'حفظ'}
+            {busy ? t('أتحقّق من المفتاح…') : t('حفظ')}
           </button>
           {error && <p className="key-error" role="alert">{error}</p>}
         </form>
 
         {current && (
-          <button className="link key-remove" onClick={() => onSave(null)}>حذف المفتاح من هذا الهاتف</button>
+          <button className="link key-remove" onClick={() => onSave(null)}>{t('حذف المفتاح من هذا الهاتف')}</button>
         )}
 
         <div className="key-caveat">
-          <p>في الخطة المجانية قد يطّلع مراجعون من Google على ما يصلها (صوت تلاوتك ونصّها) وتستعمله في تحسين منتجاتها.</p>
-          <p>ويشترط Google أن يكون صاحب المفتاح قد بلغ 18 سنة.</p>
+          <p>{t('في الخطة المجانية قد يطّلع مراجعون من Google على ما يصلها (صوت تلاوتك ونصّها) وتستعمله في تحسين منتجاتها.')}</p>
+          <p>{t('ويشترط Google أن يكون صاحب المفتاح قد بلغ 18 سنة.')}</p>
         </div>
       </div>
     </div>
