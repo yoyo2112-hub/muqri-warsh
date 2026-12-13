@@ -148,6 +148,12 @@ const FR: Record<string, string> = {
   'في الخطة المجانية قد يطّلع مراجعون من Google على ما يصلها (صوت تلاوتك ونصّها) وتستعمله في تحسين منتجاتها.':
     'Avec l’offre gratuite, des relecteurs de Google peuvent consulter ce qui lui parvient (l’audio de votre récitation et sa transcription) et l’utiliser pour améliorer ses produits.',
   'ويشترط Google أن يكون صاحب المفتاح قد بلغ 18 سنة.': 'Google exige que le titulaire de la clé ait 18 ans révolus.',
+  'رفضت Google هذا المفتاح. تأكّد أنك نسخته كاملاً، أو أنشئ مفتاحاً جديداً.':
+    'Google a refusé cette clé. Vérifiez que vous l’avez copiée en entier, ou créez-en une nouvelle.',
+  'انتهت الحصة المجانية من Gemini لهذا اليوم. تتجدّد غداً إن شاء الله.':
+    'Le quota gratuit de Gemini pour aujourd’hui est épuisé. Il se renouvelle demain.',
+  'تعذّر الوصول إلى Google. تحقّق من اتصالك بالإنترنت.':
+    'Impossible de joindre Google. Vérifiez votre connexion Internet.',
 
   // ── the error boundary ────────────────────────────────────────────────────
   'حدث خطأ أثناء تحميل الواجهة': 'Une erreur est survenue au chargement de l’interface',
@@ -164,6 +170,20 @@ const FR: Record<string, string> = {
   'هذا التطبيق نسخة مستقلّة من المُسَمِّع (AGPL-3.0)، يقرأ برواية ورش افتراضياً.':
     'Cette app est une version indépendante d’al-Musammiʿ (AGPL-3.0) ; Warsh par défaut.',
 };
+
+
+/** Google's own refusal (services/geminiKey.ts), in the interface's language. */
+export function tKeyError(message: string): string {
+  const known = t(message);
+  if (known !== message) return known;
+  const prefix = 'تعذّر إصدار تصريح الاتصال من Google: ';
+  if (message.startsWith(prefix)) {
+    return current === 'fr'
+      ? "Google n'a pas pu délivrer l'autorisation de connexion : " + message.slice(prefix.length)
+      : message;
+  }
+  return message;
+}
 
 /** The interface string: French when the interface is French, the Arabic itself otherwise. */
 export function t(ar: string): string {

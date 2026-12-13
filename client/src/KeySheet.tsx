@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { checkGeminiKey } from './services/geminiKey';
-import { t } from './i18n';
+import { t, tKeyError } from './i18n';
 import './KeySheet.css';
 
 /** The reciter's own Gemini key: pasted once, checked with Google, kept on this device (null = removed). */
@@ -23,7 +23,7 @@ export const KeySheet: React.FC<{ current: string | null; onSave: (key: string |
     setError('');
     const refused = await checkGeminiKey(key);
     setBusy(false);
-    if (refused) setError(refused);
+    if (refused) setError(tKeyError(refused));
     else onSave(key);
   }
 
